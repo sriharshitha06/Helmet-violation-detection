@@ -30,7 +30,8 @@ def main():
     # We need to make sure sys.path is set correctly for app.py imports to work.
     
     # Alternative: direct import
-    from src.web.app import app
+    from src.web.app import app, start_background_stream
+    start_background_stream()
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
 
 if __name__ == "__main__":

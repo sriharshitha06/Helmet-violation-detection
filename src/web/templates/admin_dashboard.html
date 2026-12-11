@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid" style="margin-bottom: 2rem;">
+    <!-- Upload Section -->
+    <div class="glass-panel">
+        <h2 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Violation Video</h2>
+        <form action="{{ url_for('admin_upload') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <input type="file" name="video" accept="video/mp4,video/x-m4v,video/*" class="form-control" required>
+            </div>
+            <button type="submit" class="btn"><i class="fa-solid fa-upload"></i> Upload to Server</button>
+        </form>
+    </div>
+    
+    <!-- File Processing Section -->
+    <div class="glass-panel">
+        <h2 class="card-title"><i class="fa-solid fa-microchip"></i> Server Batch Processing</h2>
+        {% if uploads|length == 0 %}
+            <p style="color: var(--text-muted)">No videos currently uploaded.</p>
+        {% else %}
+            <ul style="list-style-type: none; padding: 0;">
+            {% for f in uploads %}
+                <li style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; align-items: center;">
+                    <span><i class="fa-solid fa-film"></i> {{ f }}</span>
+                    <a href="{{ url_for('admin_process', filename=f) }}" class="btn badge badge-pending" style="text-decoration: none; font-size:0.8rem">Process Video</a>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pending Violations Section -->
+<div class="glass-panel">
+    <h2 class="card-title"><i class="fa-solid fa-gavel"></i> All System Violations</h2>
+    {% if violations|length == 0 %}
+        <p style="text-align: center; color: var(--text-muted)">No violations detected yet.</p>
+    {% else %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Evidence</th>
+                        <th>Plate Read</th>
+                        <th>Matched User</th>
+                        <th>Fine Amount</th>
+                        <th>Status</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in violations %}
+                        <tr>
+                            <td>#{{ v.id }}</td>
+                            <td>{{ v.timestamp }}</td>
+                            <td>
+                                <!-- Target the evidence route -->
+                                {% set filename = v.image_path.split('/')[-1] %}
+                                {% set filename = v.image_path.split('\\')[-1] if '\\' in filename else filename %}
+                                <a href="{{ url_for('get_evidence', filename=filename) }}" target="_blank">
+                                    <img src="{{ url_for('get_evidence', filename=filename) }}" alt="Evidence" class="evidence-thumb">
+                                </a>
+                            </td>
+                            <td><strong>{{ v.plate_number }}</strong></td>
+                            <td>{{ v.user_name }}</td>
+                            <td>₹{{ v.fine_amount }}</td>
+                            <td>
+                                {% if v.status == 'pending' %}
+                                    <span class="badge badge-pending">Pending Review</span>
+                                {% elif v.status == 'sent' %}
+                                    <span class="badge badge-sent">Challan Sent</span>
+                                {% elif v.status == 'paid' %}
+                                    <span class="badge badge-paid">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if v.is_paid %}
+                                    <span style="color: #28a745; font-weight: bold;"><i class="fa-solid fa-check-circle"></i> Paid</span>
+                                {% else %}
+                                    <span style="color: #dc3545; font-weight: bold;"><i class="fa-solid fa-clock"></i> Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if v.status == 'pending' %}
+                                    <a href="{{ url_for('admin_dispatch', violation_id=v.id) }}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;"><i class="fa-solid fa-paper-plane"></i> Dispatch Challan</a>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">No Actions</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 import cv2
 import easyocr
 import numpy as np
+import re
 
 class ANPR:
     def __init__(self, languages=['en'], gpu=False):
@@ -49,13 +50,22 @@ class ANPR:
         confidence = 0.0
         
         if results:
-            # Sort by confidence or position? Usually just take the most confident or concat
-            # format: ([[x,y]...], 'text', conf)
-            best_result = max(results, key=lambda x: x[2])
-            text = best_result[1]
-            confidence = best_result[2]
+            # Combine text as the plate could be split across multiple OCR lines
+            full_text = "".join([res[1] for res in results])
             
-            # Basic validation: alphanumeric only, remove spaces
-            text = ''.join(e for e in text if e.isalnum())
+            # Clean: uppercase and alphanumeric only
+            clean_text = "".join(e for e in full_text if e.isalnum()).upper()
             
+            # Find Indian plate pattern: 
+            # 2 Letters (State), 2 Nums (RTO), 1+ Letters (Series), 4 Nums (Unique)
+            match = re.search(r'([A-Z]{2}[0-9]{2}[A-Z]+[0-9]{4})', clean_text)
+            
+            if match:
+                text = match.group(1)
+                confidence = max(res[2] for res in results)
+            else:
+                # Return empty if it doesn't match the strict Indian format
+                text = ""
+                confidence = 0.0
+                
         return text, confidence

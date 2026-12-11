@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-panel auth-card">
+        <h2 class="card-title text-center" style="text-align: center;"><i class="fa-solid fa-user-lock"></i> Secure Login</h2>
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-control" required placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="Enter password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                Sign In <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <p style="text-align: center; font-size: 0.9rem; margin-top: 1.5rem; color: var(--text-main)">
+                Don't have an account? <a href="{{ url_for('signup') }}" style="color: var(--primary); text-decoration: none; font-weight: bold;">Sign up here</a>
+            </p>
+            <p style="text-align: center; font-size: 0.8rem; margin-top: 1rem; color: var(--text-muted)">
+                Demo credentials:<br>
+                Admin: admin / admin123<br><br>
+                <span><strong>Auto-generated Users:</strong> Use your Vehicle Plate Number as both Username and Password.</span>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}
